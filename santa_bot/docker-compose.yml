@@ -4,5 +4,9 @@ services:
     restart: unless-stopped
     network_mode: host
     env_file: .env
+    environment:
+      # история сообщений из базы Саррочки — чтобы условия «50 сообщений / 7 дней» работали сразу
+      - STATS_DB=/stats/lika.db
     volumes:
       - ./data:/app/data
+      - /opt/lika_bot/data:/stats:ro

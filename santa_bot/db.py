@@ -1,4 +1,5 @@
 """Хранилище игр «Тайный Санта» (SQLite, без внешних зависимостей)."""
+import os
 import random
 import secrets
 import sqlite3
@@ -32,14 +33,45 @@ CREATE TABLE IF NOT EXISTS exclusions (
     b INTEGER NOT NULL,
     PRIMARY KEY (game_id, a, b)
 );
+CREATE TABLE IF NOT EXISTS chats (
+    chat_id INTEGER PRIMARY KEY,
+    title TEXT DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS chat_stats (
+    chat_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    msgs INTEGER DEFAULT 0,
+    first_seen INTEGER NOT NULL,
+    PRIMARY KEY (chat_id, user_id)
+);
 """
+
+# Колонки, добавленные после первой версии: докидываются в уже существующую базу.
+MIGRATIONS = [
+    ("games", "price_from", "INTEGER"),
+    ("games", "price_to", "INTEGER"),
+    ("games", "chat_id", "INTEGER DEFAULT 0"),
+    ("games", "chat_title", "TEXT DEFAULT ''"),
+    ("games", "min_msgs", "INTEGER DEFAULT 50"),
+    ("games", "min_days", "INTEGER DEFAULT 7"),
+    ("players", "gift_type", "TEXT DEFAULT ''"),
+    ("players", "gift_details", "TEXT DEFAULT ''"),
+    ("players", "pvz", "TEXT DEFAULT ''"),
+]
+GAME_FIELDS = ("title", "date", "rules", "price_from", "price_to", "min_msgs", "min_days")
 
 
 class DB:
-    def __init__(self, path: str):
+    def __init__(self, path: str, stats_path: str = ""):
+        """stats_path — необязательная база бота-модератора (таблица users: chat_id, user_id, msgs, joined_at),
+        из которой берётся история сообщений, накопленная до появления этого бота в чате."""
+        self.stats_path = stats_path
         self.c = sqlite3.connect(path)
         self.c.row_factory = sqlite3.Row
         self.c.executescript(SCHEMA)
+        for table, col, decl in MIGRATIONS:
+            if col not in [r["name"] for r in self.c.execute(f"PRAGMA table_info({table})")]:
+                self.c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
         self.c.commit()
 
     def _q(self, sql, *a):
@@ -48,11 +80,11 @@ class DB:
         return cur
 
     # ---------- игры ----------
-    def create_game(self, owner_id: int, title: str, budget: str, date: str, rules: str = "") -> int:
+    def create_game(self, owner_id: int, title: str, price_from, price_to, date: str) -> int:
         code = secrets.token_urlsafe(6).replace("-", "x").replace("_", "y")
         return self._q(
-            "INSERT INTO games (code, title, budget, date, rules, owner_id, created) VALUES (?,?,?,?,?,?,?)",
-            code, title, budget, date, rules, owner_id, int(time.time()),
+            "INSERT INTO games (code, title, price_from, price_to, date, owner_id, created) VALUES (?,?,?,?,?,?,?)",
+            code, title, price_from, price_to, date, owner_id, int(time.time()),
         ).lastrowid
 
     def game(self, game_id: int):
@@ -68,9 +100,12 @@ class DB:
             user_id, user_id,
         ).fetchall()
 
-    def set_game_field(self, game_id: int, field: str, value: str):
-        assert field in ("title", "budget", "date", "rules")
+    def set_game_field(self, game_id: int, field: str, value):
+        assert field in GAME_FIELDS
         self._q(f"UPDATE games SET {field}=? WHERE id=?", value, game_id)
+
+    def set_game_chat(self, game_id: int, chat_id: int, title: str):
+        self._q("UPDATE games SET chat_id=?, chat_title=? WHERE id=?", chat_id, title, game_id)
 
     def delete_game(self, game_id: int):
         for t, col in (("players", "game_id"), ("exclusions", "game_id"), ("games", "id")):
@@ -87,11 +122,14 @@ class DB:
         """Кто дарит подарок этому участнику."""
         return self._q("SELECT * FROM players WHERE game_id=? AND target_id=?", game_id, user_id).fetchone()
 
-    def save_player(self, game_id: int, user_id: int, name: str, wishes: str):
+    def save_player(self, game_id: int, user_id: int, name: str, wishes: str,
+                    gift_type: str = "", gift_details: str = "", pvz: str = ""):
         if self.player(game_id, user_id):
-            self._q("UPDATE players SET name=?, wishes=? WHERE game_id=? AND user_id=?", name, wishes, game_id, user_id)
+            self._q("UPDATE players SET name=?, wishes=?, gift_type=?, gift_details=?, pvz=? WHERE game_id=? AND user_id=?",
+                    name, wishes, gift_type, gift_details, pvz, game_id, user_id)
         else:
-            self._q("INSERT INTO players (game_id, user_id, name, wishes) VALUES (?,?,?,?)", game_id, user_id, name, wishes)
+            self._q("INSERT INTO players (game_id, user_id, name, wishes, gift_type, gift_details, pvz) VALUES (?,?,?,?,?,?,?)",
+                    game_id, user_id, name, wishes, gift_type, gift_details, pvz)
 
     def remove_player(self, game_id: int, user_id: int):
         self._q("DELETE FROM players WHERE game_id=? AND user_id=?", game_id, user_id)
@@ -100,6 +138,39 @@ class DB:
     def mark(self, game_id: int, user_id: int, field: str):
         assert field in ("sent", "received")
         self._q(f"UPDATE players SET {field}=1 WHERE game_id=? AND user_id=?", game_id, user_id)
+
+    # ---------- чаты и активность ----------
+    def touch_chat(self, chat_id: int, title: str):
+        self._q("INSERT INTO chats (chat_id, title) VALUES (?,?) ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title",
+                chat_id, title)
+
+    def forget_chat(self, chat_id: int):
+        self._q("DELETE FROM chats WHERE chat_id=?", chat_id)
+
+    def chats(self):
+        return self._q("SELECT * FROM chats ORDER BY title").fetchall()
+
+    def count_message(self, chat_id: int, user_id: int):
+        self._q("INSERT INTO chat_stats (chat_id, user_id, msgs, first_seen) VALUES (?,?,1,?) "
+                "ON CONFLICT(chat_id, user_id) DO UPDATE SET msgs=msgs+1", chat_id, user_id, int(time.time()))
+
+    def chat_stat(self, chat_id: int, user_id: int) -> tuple[int, int | None]:
+        """(сколько сообщений написал, когда впервые замечен в чате). Берётся лучшее из своей
+        статистики и статистики бота-модератора, если она подключена."""
+        r = self._q("SELECT msgs, first_seen FROM chat_stats WHERE chat_id=? AND user_id=?", chat_id, user_id).fetchone()
+        msgs, first = (r["msgs"], r["first_seen"]) if r else (0, None)
+        if self.stats_path and os.path.exists(self.stats_path):
+            try:
+                ext = sqlite3.connect(f"file:{self.stats_path}?mode=ro", uri=True, timeout=2)
+                row = ext.execute("SELECT msgs, joined_at FROM users WHERE chat_id=? AND user_id=?", (chat_id, user_id)).fetchone()
+                ext.close()
+                if row:
+                    msgs = max(msgs, row[0] or 0)
+                    known = [t for t in (first, row[1]) if t]
+                    first = min(known) if known else None
+            except sqlite3.Error:
+                pass  # чужая база недоступна — считаем только по своей
+        return msgs, first
 
     # ---------- исключения ----------
     def exclusions(self, game_id: int):
