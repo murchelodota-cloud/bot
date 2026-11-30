@@ -1,0 +1,11 @@
+services:
+  couple_site:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8090}:8000"
+    environment:
+      # Адрес, по которому сайт открывается снаружи, например http://1.2.3.4:8090 или https://example.ru
+      - BASE_URL=${BASE_URL:-}
+    volumes:
+      - ./data:/app/data
