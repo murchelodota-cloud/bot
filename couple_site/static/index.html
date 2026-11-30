@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мы вдвоём</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+/* Розовый с винным: румяная бумага, винные чернила, ярко-розовый акцент.
+   Одна колонка 760px. Всё, что пишут двое, набрано двумя цветами: твоё розовым, партнёра винным. */
+:root{
+  --paper:#fdeef3;
+  --card:#fff9fb;
+  --ink:#3b1226;
+  --muted:#8b5a6d;
+  --line:#f2c9d7;
+  --rose:#df3d79;
+  --wine:#7d1f47;
+  --on-rose:#fff9fb;
+  --display:'Yeseva One','Georgia','Times New Roman',serif;
+  --body:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#1e0d16;--card:#2a1420;--ink:#fde9f0;--muted:#c495a8;--line:#4a2437;--rose:#ff7aa6;--wine:#ffc7a3;--on-rose:#2a0a18;color-scheme:dark}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 18px 90px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,7vw,42px);line-height:1.1}
+h2{font-size:24px;line-height:1.2}
+h3{font-size:18px;line-height:1.3}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.top{display:flex;flex-direction:column;gap:18px}
+.compliment{background:var(--rose);color:var(--on-rose);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.compliment .k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.compliment .v{font-family:var(--display);font-size:clamp(20px,4.6vw,26px);line-height:1.3;text-wrap:balance}
+.quote{border-left:3px solid var(--wine);padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.quote .v{font-size:17px}
+.count{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.count .num{font-family:var(--display);font-size:clamp(68px,20vw,120px);line-height:.95;font-variant-numeric:tabular-nums;color:var(--rose)}
+.count .unit{font-family:var(--display);font-size:clamp(22px,5vw,30px);color:var(--wine)}
+
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:0}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;white-space:nowrap;color:var(--muted);background:none}
+nav button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--rose);font-weight:600}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.pair{grid-template-columns:1fr}}
+.voice{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--tone);padding-left:12px;min-width:0}
+.voice.me{--tone:var(--rose)}
+.voice.you{--tone:var(--wine)}
+.voice .who{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tone)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.wait{color:var(--muted);font-size:15px}
+.sub{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+input,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=date],textarea{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+textarea{resize:vertical;min-height:76px}
+label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:transparent;padding:9px 14px;font-weight:500}
+button.primary{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+button.link{border:0;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-weight:400;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.form .grow{flex:1 1 220px;min-width:0}
+.form .date{flex:0 1 170px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:7px 14px;font-size:15px;display:flex;gap:8px;align-items:baseline}
+.chip[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.chip .n{font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+.pill{font-size:12.5px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.hot{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.pill.wine{border-color:var(--wine);color:var(--wine)}
+
+.list{display:flex;flex-direction:column}
+.q{border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0}
+.q-head{width:100%;border:0;border-radius:0;padding:13px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;text-align:left;font-weight:400}
+.q-head .t{flex:1;min-width:0}
+.q.open .q-head .t{font-family:var(--display);font-size:20px;line-height:1.3}
+.q-body{padding:4px 0 18px;display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:6px 12px;font-size:14px;border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--on-rose)}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.qa{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qa:last-child{border-bottom:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top" id="top"><p class="muted">Загружаем…</p></header>
+  <nav id="tabs" aria-label="Разделы"></nav>
+  <div id="view" class="stack" style="gap:22px"></div>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids){
+  const n = document.createElement(tag);
+  if (props) for (const k in props){
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n) n[k] = v;
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)){
+    if (c == null || c === false) continue;
+    n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+function plural(n, one, few, many){
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}
+function dayNum(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : NaN;
+}
+function niceDate(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'}).replace(/\s*г\.$/, '') : '';
+}
+let toastTimer;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+const TABS = [['know', 'Узнать друг друга'], ['wishes', 'Желания'], ['plans', 'Планы'], ['map', 'Карта знаний']];
+let S = null, last = '';
+const drafts = {};
+const ui = {tab: TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'know',
+  deck:'light', cat:'date', openQ:null, editQ:null, editMet:false, planFor:null, doneFor:null, delPlan:null};
+const P = () => (S.partner.name || 'Партнёр');
+
+async function api(path, body, method){
+  let r;
+  try {
+    r = await fetch('/api/' + path, {method: method || (body ? 'POST' : 'GET'), credentials:'same-origin',
+      headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+  } catch (e) { toast('Нет связи с сервером. Проверь интернет и попробуй ещё раз.'); return false; }
+  if (r.status === 401) { location.reload(); return false; }
+  const text = await r.text();
+  let j = null; try { j = JSON.parse(text); } catch (e) {}
+  if (!r.ok || !j) { toast((j && j.detail) || 'Не получилось сохранить. Попробуй ещё раз.'); return false; }
+  S = j; last = text; render();
+  return true;
+}
+
+// Поля ввода переживают перерисовку: черновики хранятся по ключу, фокус возвращается.
+function field(tag, key, props){
+  const n = el(tag, Object.assign({value: drafts[key] || ''}, props));
+  n.dataset.key = key;
+  n.addEventListener('input', () => { drafts[key] = n.value; });
+  return n;
+}
+function keepFocus(fn){
+  const a = document.activeElement;
+  const key = a && a.dataset ? a.dataset.key : null;
+  let pos = null;
+  try { pos = key ? a.selectionStart : null; } catch (e) {}
+  fn();
+  if (!key) return;
+  for (const n of document.querySelectorAll('[data-key]')) if (n.dataset.key === key){
+    n.focus();
+    try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) {}
+    break;
+  }
+}
+const voice = (cls, who, ...body) => el('div', {class:'voice ' + cls}, el('span', {class:'who'}, who), body);
+
+function renderTop(){
+  const box = $('top'); box.replaceChildren();
+  if (!S.me.name){
+    const name = field('input', 'name', {type:'text', id:'name-input', maxLength:40, placeholder:'Твоё имя'});
+    box.append(el('h1', null, 'Как тебя зовут?'),
+      el('form', {class:'form', style:'max-width:440px', onsubmit: e => { e.preventDefault(); if (name.value.trim()) api('profile', {name: name.value}); else toast('Напиши своё имя.'); }},
+        el('label', {class:'grow'}, 'Имя, которое увидит твоя половинка', name),
+        el('button', {class:'primary', type:'submit'}, 'Сохранить')));
+    return;
+  }
+  const h = new Date().getHours();
+  const hi = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  box.append(el('h1', null, hi + ', ' + S.me.name + '!'));
+  if (S.daily.compliment_for_me)
+    box.append(el('div', {class:'compliment'}, el('span', {class:'k'}, 'Комплимент дня'), el('p', {class:'v'}, S.daily.compliment)));
+  else
+    box.append(el('p', {class:'muted'}, 'Сегодня ' + P() + ' видит комплимент: «' + S.daily.compliment + '»'));
+  box.append(el('div', {class:'quote'}, el('p', {class:'v'}, S.daily.quote.text), el('span', {class:'muted small'}, S.daily.quote.by)));
+
+  const diff = dayNum(S.today) - dayNum(S.met);
+  if (S.met && !ui.editMet && diff >= 0){
+    const next = (Math.floor(diff / 100) + 1) * 100;
+    box.append(el('div', {class:'stack', style:'gap:4px'},
+      el('div', {class:'count'}, el('span', {class:'num'}, diff),
+        el('span', {class:'unit'}, plural(diff, 'день', 'дня', 'дней') + ' со знакомства')),
+      el('p', {class:'muted'}, 'Познакомились ' + niceDate(S.met) + '. До ' + next + '-го дня осталось ' + (next - diff) + ' ' + plural(next - diff, 'день', 'дня', 'дней') + '.'),
+      el('div', null, el('button', {class:'link', onclick: () => { drafts.met = S.met; ui.editMet = true; render(); }}, 'Изменить дату'))));
+  } else {
+    const met = field('input', 'met', {type:'date', id:'met-input', max: S.today});
+    box.append(el('form', {class:'form', style:'max-width:440px', onsubmit: async e => {
+      e.preventDefault();
+      if (!met.value || !(dayNum(S.today) - dayNum(met.value) >= 0)) { toast('Выбери дату не позже сегодняшней.'); return; }
+      ui.editMet = false;
+      if (await api('profile', {met: met.value})) delete drafts.met;
+    }},
+      el('label', {class:'grow'}, 'В какой день вы познакомились?', met),
+      el('button', {class:'primary', type:'submit'}, 'Сохранить'),
+      S.met ? el('button', {type:'button', onclick: () => { ui.editMet = false; render(); }}, 'Отмена') : null));
+  }
+}
+
+function renderTabs(){
+  const waiting = S.questions.filter(q => !q.mine && q.partner_answered).length;
+  const unvoted = S.wishes.filter(w => !w.my_vote && w.by === 'partner').length;
+  $('tabs').replaceChildren(...TABS.map(([id, title]) => {
+    const n = id === 'know' ? waiting : id === 'wishes' ? unvoted : 0;
+    return el('button', {type:'button', 'aria-current': ui.tab === id ? 'page' : null,
+      onclick: () => { ui.tab = id; history.replaceState(null, '', '#' + id); render(); }}, title + (n ? ' · ' + n : ''));
+  }));
+}
+
+/* ---------- Узнать друг друга ---------- */
+const VERDICT = {hit:'В точку', near:'Почти', miss:'Мимо'};
+function qStatus(q){
+  if (q.revealed) return el('span', {class:'pill wine'}, 'Открыт');
+  if (q.mine) return el('span', {class:'pill'}, 'Ждём: ' + P());
+  if (q.partner_answered) return el('span', {class:'pill hot'}, 'Ждёт тебя');
+  return el('span', {class:'pill'}, 'Новый');
+}
+function qBody(q){
+  const ko = 'own-' + q.id, kg = 'guess-' + q.id;
+  if (!q.mine || ui.editQ === q.id){
+    const own = field('textarea', ko, {id: ko, maxLength:2000});
+    const guess = field('textarea', kg, {id: kg, maxLength:2000});
+    return el('form', {class:'q-body', onsubmit: async e => {
+      e.preventDefault();
+      if (!own.value.trim() || !guess.value.trim()) { toast('Нужны оба текста: твой ответ и догадка.'); return; }
+      if (await api('answer', {question_id: q.id, own: own.value, guess: guess.value})) { delete drafts[ko]; delete drafts[kg]; ui.editQ = null; render(); }
+    }},
+      el('div', {class:'pair'},
+        el('label', null, 'Твой ответ о себе', own),
+        el('label', null, 'Как, по-твоему, ответит ' + P() + '?', guess)),
+      q.partner_answered ? el('p', {class:'wait'}, 'Ответ с той стороны уже есть. Откроется сразу после твоего.') : null,
+      el('div', {class:'row'},
+        el('button', {class:'primary', type:'submit'}, q.mine ? 'Сохранить' : 'Ответить'),
+        q.mine ? el('button', {type:'button', onclick: () => { ui.editQ = null; render(); }}, 'Отмена') : null));
+  }
+  if (!q.revealed){
+    return el('div', {class:'q-body'},
+      el('div', {class:'pair'}, voice('me', 'Ты о себе', el('p', {class:'text'}, q.mine.own)), voice('me', 'Твоя догадка', el('p', {class:'text'}, q.mine.guess))),
+      el('p', {class:'wait'}, 'Ждём ответ: ' + P() + '. До этого свой текст можно поправить.'),
+      el('div', null, el('button', {class:'link', onclick: () => { drafts[ko] = q.mine.own; drafts[kg] = q.mine.guess; ui.editQ = q.id; render(); }}, 'Изменить')));
+  }
+  return el('div', {class:'q-body'},
+    el('span', {class:'sub'}, 'О тебе'),
+    el('div', {class:'pair'},
+      voice('me', 'Ты о себе', el('p', {class:'text'}, q.mine.own)),
+      voice('you', 'Догадка: ' + P(), el('p', {class:'text'}, q.theirs.guess),
+        el('div', {class:'seg', role:'group', 'aria-label':'Насколько точна догадка'},
+          Object.keys(VERDICT).map(v => el('button', {type:'button', 'aria-pressed': String(q.my_verdict === v),
+            onclick: () => api('verdict', {question_id: q.id, verdict: v})}, VERDICT[v]))))),
+    el('span', {class:'sub'}, 'О человеке напротив'),
+    el('div', {class:'pair'},
+      voice('you', P() + ' о себе', el('p', {class:'text'}, q.theirs.own),
+        el('div', null, el('button', {class:'link', onclick: () => {
+          drafts.wish = q.theirs.own.slice(0, 200); ui.tab = 'wishes'; history.replaceState(null, '', '#wishes'); render();
+          const w = $('wish-input'); if (w) w.focus();
+        }}, 'Сделать из этого желание'))),
+      voice('me', 'Твоя догадка', el('p', {class:'text'}, q.mine.guess),
+        el('span', {class:'pill' + (q.their_verdict === 'hit' ? ' hot' : '')}, q.their_verdict ? VERDICT[q.their_verdict] : 'Ещё не оценено'))));
+}
+function tabKnow(box){
+  box.append(el('div', {class:'stack', style:'gap:6px'}, el('h2', null, 'Угадай мой ответ'),
+    el('p', {class:'muted'}, 'На каждый вопрос ты отвечаешь о себе и пишешь, что, по-твоему, ответит ' + P() + '. Все четыре текста открываются, когда ответили оба.')));
+  box.append(el('div', {class:'chips'}, S.decks.map(d => {
+    const qs = S.questions.filter(q => q.deck === d.id);
+    return el('button', {type:'button', class:'chip', 'aria-pressed': String(ui.deck === d.id), title: d.hint,
+      onclick: () => { ui.deck = d.id; ui.openQ = null; ui.editQ = null; render(); }},
+      d.title, el('span', {class:'n'}, qs.filter(q => q.revealed).length + '/' + qs.length));
+  })));
+  const deck = S.decks.find(d => d.id === ui.deck);
+  const qs = S.questions.filter(q => q.deck === ui.deck);
+  if (ui.openQ == null || !qs.some(q => q.id === ui.openQ)){
+    const first = qs.find(q => !q.mine && q.partner_answered) || qs.find(q => !q.mine) || qs[0];
+    ui.openQ = first ? first.id : null;
+  }
+  const card = el('div', {class:'card'}, el('p', {class:'muted small'}, deck.hint));
+  if (qs.length) card.append(el('div', {class:'list'}, qs.map(q => {
+    const open = q.id === ui.openQ;
+    return el('div', {class:'q' + (open ? ' open' : '')},
+      el('button', {type:'button', class:'q-head', 'aria-expanded': String(open),
+        onclick: () => { ui.openQ = open ? -1 : q.id; ui.editQ = null; render(); }},
+        el('span', {class:'t'}, q.text), qStatus(q)),
+      open ? qBody(q) : null);
+  })));
+  else card.append(el('p', {class:'wait'}, 'Здесь пока пусто. Придумайте первый вопрос сами.'));
+  if (ui.deck === 'own'){
+    const nq = field('input', 'newq', {type:'text', id:'newq-input', maxLength:300, placeholder:'Например: какой подарок ты запомнил(а) навсегда?', 'aria-label':'Свой вопрос'});
+    card.append(el('form', {class:'form', onsubmit: async e => { e.preventDefault(); if (!nq.value.trim()) return; if (await api('question', {text: nq.value})) { delete drafts.newq; render(); } }},
+      el('div', {class:'grow'}, nq), el('button', {class:'primary', type:'submit'}, 'Добавить вопрос')));
+  }
+  box.append(card);
+}
+
+/* ---------- Желания ---------- */
+const VOTE = {want:'Хочу', maybe:'Может быть', no:'Нет'};
+function tabWishes(box){
+  box.append(el('div', {class:'stack', style:'gap:6px'}, el('h2', null, 'Желания'),
+    el('p', {class:'muted'}, 'Каждый голосует втайне. Чужой голос не виден. Желание появляется в совпадениях, только если никто не сказал «нет».')));
+  const matches = S.wishes.filter(w => w.status !== 'open');
+  const mc = el('div', {class:'card'}, el('h3', null, 'Совпадения'));
+  if (!matches.length) mc.append(el('p', {class:'wait'}, 'Пока ни одного. Проголосуйте оба хотя бы за несколько идей ниже.'));
+  else mc.append(el('div', {class:'list'}, matches.map(w => {
+    const act = w.planned ? el('span', {class:'pill'}, 'Уже в планах')
+      : ui.planFor === w.id
+        ? el('form', {class:'row', onsubmit: async e => { e.preventDefault(); const d = drafts['pd-' + w.id] || ''; if (await api('plan', {wish_id: w.id, date: d})) { ui.planFor = null; delete drafts['pd-' + w.id]; render(); } }},
+            field('input', 'pd-' + w.id, {type:'date', id:'pd-' + w.id, style:'width:160px', 'aria-label':'Когда (необязательно)'}),
+            el('button', {class:'primary', type:'submit'}, 'Добавить'),
+            el('button', {type:'button', onclick: () => { ui.planFor = null; render(); }}, 'Отмена'))
+        : el('button', {type:'button', onclick: () => { ui.planFor = w.id; render(); }}, 'В планы');
+    return el('div', {class:'item'}, el('span', {class:'t'}, w.text),
+      el('span', {class:'pill' + (w.status === 'match' ? ' hot' : ' wine')}, w.status === 'match' ? 'Оба хотите' : 'Почти совпало'), act);
+  })));
+  box.append(mc);
+
+  box.append(el('div', {class:'chips'}, S.cats.map(c => {
+    const ws = S.wishes.filter(w => w.cat === c.id);
+    const left = ws.filter(w => !w.my_vote).length;
+    return el('button', {type:'button', class:'chip', 'aria-pressed': String(ui.cat === c.id), onclick: () => { ui.cat = c.id; render(); }},
+      c.title, left ? el('span', {class:'n'}, 'осталось ' + left) : null);
+  })));
+  const list = S.wishes.filter(w => w.cat === ui.cat).sort((a, b) => (a.my_vote ? 1 : 0) - (b.my_vote ? 1 : 0) || a.id - b.id);
+  const wi = field('input', 'wish', {type:'text', id:'wish-input', maxLength:200, placeholder:'Своё желание в этот раздел', 'aria-label':'Своё желание'});
+  box.append(el('div', {class:'card'},
+    el('div', {class:'list'}, list.map(w => el('div', {class:'item'},
+      el('span', {class:'t'}, w.text, w.by ? el('span', {class:'muted small'}, w.by === 'me' ? '  · твоя идея' : '  · идея: ' + P()) : null),
+      el('div', {class:'seg', role:'group', 'aria-label':'Твой голос: ' + w.text},
+        Object.keys(VOTE).map(v => el('button', {type:'button', 'aria-pressed': String(w.my_vote === v), onclick: () => api('vote', {wish_id: w.id, vote: v})}, VOTE[v])))))),
+    el('form', {class:'form', onsubmit: async e => { e.preventDefault(); if (!wi.value.trim()) return; if (await api('wish', {cat: ui.cat, text: wi.value})) { delete drafts.wish; render(); } }},
+      el('div', {class:'grow'}, wi), el('button', {class:'primary', type:'submit'}, 'Добавить желание'))));
+}
+
+/* ---------- Планы ---------- */
+function tabPlans(box){
+  box.append(el('div', {class:'stack', style:'gap:6px'}, el('h2', null, 'Планы'),
+    el('p', {class:'muted'}, 'Сюда попадают совпавшие желания. Сделанное уходит в архив с заметкой о том, как всё прошло.')));
+  const pt = field('input', 'plan', {type:'text', id:'plan-input', maxLength:200, placeholder:'Или добавьте план напрямую', 'aria-label':'Новый план'});
+  const pd = field('input', 'plan-date', {type:'date', id:'plan-date', 'aria-label':'Когда (необязательно)'});
+  const active = S.plans.filter(p => !p.done).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+  const done = S.plans.filter(p => p.done).sort((a, b) => (b.done_at || 0) - (a.done_at || 0));
+  const card = el('div', {class:'card'},
+    el('form', {class:'form', onsubmit: async e => { e.preventDefault(); if (!pt.value.trim()) return; if (await api('plan', {text: pt.value, date: pd.value})) { delete drafts.plan; delete drafts['plan-date']; render(); } }},
+      el('div', {class:'grow'}, pt), el('div', {class:'date'}, pd), el('button', {class:'primary', type:'submit'}, 'Добавить')));
+  if (!active.length) card.append(el('p', {class:'wait'}, 'Активных планов нет. Загляните в совпадения в разделе «Желания».'));
+  else card.append(el('div', {class:'list'}, active.map(p => {
+    if (ui.doneFor === p.id){
+      const note = field('textarea', 'note-' + p.id, {id:'note-' + p.id, maxLength:1000, placeholder:'Как всё прошло? (необязательно)', 'aria-label':'Заметка'});
+      return el('form', {class:'item', style:'flex-direction:column;align-items:stretch', onsubmit: async e => {
+        e.preventDefault(); if (await api('plan/' + p.id, {done: true, note: note.value})) { ui.doneFor = null; delete drafts['note-' + p.id]; render(); } }},
+        el('span', {class:'t', style:'flex:none'}, p.text), note,
+        el('div', {class:'row'}, el('button', {class:'primary', type:'submit'}, 'Сохранить в архив'), el('button', {type:'button', onclick: () => { ui.doneFor = null; render(); }}, 'Отмена')));
+    }
+    return el('div', {class:'item'},
+      el('span', {class:'t'}, p.text, p.date ? el('span', {class:'muted small'}, '  · ' + niceDate(p.date)) : null),
+      el('div', {class:'row'},
+        el('button', {type:'button', onclick: () => { ui.doneFor = p.id; render(); }}, 'Сделано'),
+        el('button', {type:'button', class:'link', onclick: () => { if (ui.delPlan === p.id) { ui.delPlan = null; api('plan/' + p.id, null, 'DELETE'); } else { ui.delPlan = p.id; render(); } }},
+          ui.delPlan === p.id ? 'Точно удалить?' : 'Удалить')));
+  })));
+  box.append(card);
+  if (done.length) box.append(el('div', {class:'card'}, el('h3', null, 'Архив сделанного'),
+    el('div', {class:'list'}, done.map(p => el('div', {class:'item'},
+      el('div', {class:'t'}, el('p', null, p.text), p.note ? el('p', {class:'muted text'}, p.note) : null),
+      el('button', {type:'button', class:'link', onclick: () => api('plan/' + p.id, {done: false})}, 'Вернуть в планы'))))));
+}
+
+/* ---------- Карта знаний ---------- */
+function tabMap(box){
+  const open = S.questions.filter(q => q.revealed);
+  const rated = open.filter(q => q.their_verdict), ratedMe = open.filter(q => q.my_verdict);
+  const score = (arr, key) => arr.filter(q => q[key] === 'hit').length + ' в точку и ' + arr.filter(q => q[key] === 'near').length + ' почти из ' + arr.length;
+  box.append(el('div', {class:'stack', style:'gap:6px'}, el('h2', null, 'Карта знаний'),
+    el('p', {class:'muted'}, 'Всё, что вы уже рассказали друг другу о себе. Удобно заглянуть перед подарком или сюрпризом.')));
+  if (!open.length){ box.append(el('div', {class:'card'}, el('p', {class:'wait'}, 'Карта появится после первого вопроса, на который ответите оба.'))); return; }
+  box.append(el('div', {class:'card'},
+    el('div', {class:'pair'},
+      voice('me', 'Твои догадки', el('p', null, rated.length ? score(rated, 'their_verdict') : 'Пока не оценены')),
+      voice('you', 'Догадки: ' + P(), el('p', null, ratedMe.length ? score(ratedMe, 'my_verdict') : 'Пока не оценены')))));
+  const col = (cls, who, pick) => el('div', {class:'card'}, el('h3', null, who),
+    el('div', {class:'list'}, S.decks.flatMap(d => open.filter(q => q.deck === d.id).map(q =>
+      el('div', {class:'qa'}, el('span', {class:'muted small'}, q.text), el('p', {class:'text'}, pick(q)))))));
+  box.append(el('div', {class:'pair', style:'align-items:start'}, col('you', P(), q => q.theirs.own), col('me', S.me.name || 'Ты', q => q.mine.own)));
+}
+
+function render(){
+  keepFocus(() => {
+    renderTop(); renderTabs();
+    const box = $('view'); box.replaceChildren();
+    if (!S.me.name) return;
+    ({know: tabKnow, wishes: tabWishes, plans: tabPlans, map: tabMap})[ui.tab](box);
+  });
+}
+
+async function refresh(){
+  if (document.hidden) return;
+  try {
+    const r = await fetch('/api/state', {credentials:'same-origin'});
+    if (r.status === 401) { location.reload(); return; }
+    if (!r.ok) return;
+    const text = await r.text();
+    if (text !== last) { S = JSON.parse(text); last = text; render(); }
+  } catch (e) {}
+}
+api('state').then(ok => { if (!ok) $('top').replaceChildren(el('p', {class:'muted'}, 'Не удалось загрузить данные. Обнови страницу.')); });
+setInterval(refresh, 15000);
+document.addEventListener('visibilitychange', refresh);
+</script>
+</body>
+</html>
